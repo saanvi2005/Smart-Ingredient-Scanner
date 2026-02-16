@@ -1,0 +1,9 @@
+{
+  "paraben": { "score": "caution", "risk": "endocrine disruptor" },
+  "methylparaben": { "score": "caution", "risk": "skin allergen" },
+  "fragrance": { "score": "caution", "risk": "irritant" },
+  "sodium lauryl sulfate": { "score": "harmful", "risk": "skin irritant" },
+  "sls": { "score": "harmful", "risk": "irritant and dryness" },
+  "tbhq": { "score": "harmful", "risk": "possible carcinogen" },
+  "artificial color": { "score": "caution", "risk": "chemical dye" }
+}
