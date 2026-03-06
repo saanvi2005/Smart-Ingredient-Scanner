@@ -1,3 +1,4 @@
+
 * {
     margin: 0;
     padding: 0;
@@ -196,6 +197,69 @@ body {
     color: white;
 }
 
+/* Overall Status */
+.overall-status {
+    padding: 15px 30px;
+    border-radius: 25px;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+/* Disease Risk Section */
+.disease-section {
+    margin-top: 30px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 15px;
+}
+
+.disease-section h3 {
+    color: #333;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.disease-risks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.disease-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.disease-name {
+    font-weight: 600;
+    min-width: 100px;
+}
+
+.disease-bar-container {
+    flex: 1;
+    height: 10px;
+    background: #e0e0e0;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.disease-bar {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.5s ease;
+}
+
+.disease-percentage {
+    font-weight: bold;
+    min-width: 45px;
+    text-align: right;
+}
+
 /* Results Container */
 .results-container {
     display: grid;
@@ -245,13 +309,22 @@ body {
     border-radius: 8px;
     border-left: 4px solid #9E9E9E;
     display: flex;
-    justify-content: between;
+    justify-content: space-between;
     align-items: center;
 }
 
-.ingredient-name {
+.ingredient-info {
     flex: 1;
+}
+
+.ingredient-name {
     font-weight: 500;
+}
+
+.ingredient-category {
+    font-size: 0.85rem;
+    color: #666;
+    margin-top: 3px;
 }
 
 .ingredient-risk {
@@ -259,6 +332,7 @@ body {
     border-radius: 15px;
     font-size: 0.9rem;
     font-weight: bold;
+    white-space: nowrap;
 }
 
 .risk-safe {
@@ -317,3 +391,4 @@ body {
     display: block;
     margin: 0 auto;
 }
+

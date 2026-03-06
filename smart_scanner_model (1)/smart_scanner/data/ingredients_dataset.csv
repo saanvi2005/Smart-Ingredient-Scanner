@@ -1,0 +1,51 @@
+ingredient_id,ingredient_name,ingredient_category,harm_level,toxicity_score,daily_safe_limit,unsafe_for_diabetes,unsafe_for_hypertension,unsafe_for_heart_disease,unsafe_for_obesity,unsafe_for_kidney_disease,contains_gluten,contains_lactose,contains_nuts,common_allergen,side_effects,recommended_alternative,notes
+1,Sugar,Added Sugar,High,9,25g,Yes,No,Yes,Yes,No,No,No,No,No,Blood sugar spike,Stevia,Highly addictive
+2,High Fructose Corn Syrup,Added Sugar,High,9,20g,Yes,Yes,Yes,Yes,No,No,No,No,No,Insulin resistance,Honey,Linked to obesity
+3,Salt,Sodium,Moderate,6,5g,No,Yes,Yes,No,Yes,No,No,No,No,High BP,Low sodium salt,Water retention
+4,Monosodium Glutamate,Flavor Enhancer,Moderate,6,3g,No,Yes,Yes,No,No,No,No,No,No,Headache,Natural spices,MSG sensitivity
+5,Artificial Food Color,Additive,High,8,0g,No,No,No,No,No,No,No,No,No,Hyperactivity,Beetroot extract,Banned in some regions
+6,Refined Wheat Flour,Carbohydrate,High,7,100g,Yes,No,Yes,Yes,No,Yes,No,No,Yes,Glucose spike,Whole wheat,Low fiber
+7,Palm Oil,Fat,High,8,10g,No,Yes,Yes,Yes,No,No,No,No,No,Cholesterol rise,Olive oil,High saturated fat
+8,Hydrogenated Oil,Trans Fat,High,10,0g,No,Yes,Yes,Yes,No,No,No,No,No,Heart disease,Cold pressed oil,Trans fat
+9,Milk Solids,Dairy,Moderate,5,200ml,No,No,No,No,No,No,Yes,No,Yes,Bloating,Soy milk,Lactose intolerance
+10,Peanuts,Nuts,Moderate,6,30g,No,No,No,No,No,No,No,Yes,Yes,Severe allergy,Pumpkin seeds,Allergen
+11,Glucose Syrup,Sugar,High,8,20g,Yes,No,Yes,Yes,No,No,No,No,No,Energy crash,Date syrup,High GI
+12,Yeast,Microbial,Safe,2,5g,No,No,No,No,No,Yes,No,No,Yes,Gas,Sourdough,Rare allergy
+13,Citric Acid,Preservative,Safe,2,2g,No,No,No,No,No,No,No,No,No,Tooth erosion,Lemon juice,Safe in limits
+14,Soy Lecithin,Emulsifier,Moderate,5,3g,No,No,No,No,No,No,No,No,Yes,Hormonal issues,Sunflower lecithin,Soy allergen
+15,Maltodextrin,Carbohydrate,High,8,10g,Yes,No,Yes,Yes,No,No,No,No,No,Glucose spike,Oat fiber,Very high GI
+16,Casein,Dairy Protein,Moderate,6,20g,No,No,No,No,No,No,Yes,No,Yes,Digestion issues,Plant protein,Milk allergy
+17,Sodium Benzoate,Preservative,High,7,0.1g,No,Yes,Yes,No,No,No,No,No,No,Asthma risk,Potassium sorbate,Linked to cancer
+18,Artificial Sweetener,Additive,Moderate,6,0g,Yes,No,No,No,No,No,No,No,No,Headache,Stevia,Mixed evidence
+19,Whole Oats,Grain,Safe,1,50g,No,No,No,No,No,Yes,No,No,Yes,None,NA,High fiber
+20,Almonds,Nuts,Safe,2,25g,No,No,No,No,No,No,No,Yes,Yes,Allergy risk,Seeds,Healthy fats
+21,Butter,Fat,Moderate,6,10g,No,Yes,Yes,Yes,No,No,Yes,No,Yes,Cholesterol rise,Ghee,Saturated fat
+22,Cheese,Dairy,Moderate,6,30g,No,Yes,Yes,Yes,No,No,Yes,No,Yes,Bloating,Plant cheese,High sodium
+23,Chocolate Flavor,Additive,Moderate,5,5g,Yes,No,No,Yes,No,No,No,No,No,Cravings,Cocoa powder,Synthetic
+24,Cocoa Solids,Plant,Safe,2,20g,No,No,No,No,No,No,No,No,No,None,NA,Antioxidant
+25,Soybean Oil,Fat,Moderate,6,10g,No,Yes,Yes,Yes,No,No,No,No,Yes,Inflammation,Mustard oil,Omega imbalance
+26,Corn Starch,Carbohydrate,Moderate,6,30g,Yes,No,No,Yes,No,No,No,No,No,Weight gain,Arrowroot,Low nutrients
+27,Baking Soda,Leavening,Safe,3,1g,No,Yes,No,No,Yes,No,No,No,No,Bloating,Baking powder,High sodium
+28,Vinegar,Acid,Safe,2,10ml,No,No,No,No,No,No,No,No,No,Acid reflux,Apple cider vinegar,Safe
+29,Barley,Grain,Moderate,4,40g,Yes,No,No,Yes,No,Yes,No,No,Yes,Gluten issue,Millets,Contains gluten
+30,Rice Bran Oil,Fat,Safe,3,10g,No,No,No,No,No,No,No,No,No,None,NA,Heart friendly
+31,Carrageenan,Thickener,High,7,0g,No,No,Yes,No,No,No,No,No,No,Gut inflammation,Agar agar,Linked to IBS
+32,Vanillin,Flavoring,Moderate,5,1g,No,No,No,No,No,No,No,No,No,Allergy,Natural vanilla,Synthetic
+33,Lactose,Dairy Sugar,High,7,10g,Yes,No,No,Yes,No,No,Yes,No,Yes,Diarrhea,Almond milk,Lactose intolerance
+34,Guar Gum,Stabilizer,Safe,3,5g,No,No,No,No,No,No,No,No,No,Bloating,Xanthan gum,Generally safe
+35,Xanthan Gum,Stabilizer,Safe,3,5g,No,No,No,No,No,No,No,No,No,Gas,Guar gum,Safe additive
+36,Ferrous Sulfate,Mineral,Moderate,4,18mg,No,No,No,No,Yes,No,No,No,No,Nausea,Food iron,Overdose risk
+37,Folic Acid,Vitamin,Safe,1,400mcg,No,No,No,No,No,No,No,No,No,None,NA,Essential vitamin
+38,Vitamin B12,Vitamin,Safe,1,2.4mcg,No,No,No,No,No,No,No,No,No,None,NA,Nerve health
+39,Sunflower Oil,Fat,Moderate,5,10g,No,Yes,Yes,Yes,No,No,No,No,No,Inflammation,Olive oil,Omega 6 rich
+40,Olive Oil,Fat,Safe,2,15g,No,No,No,No,No,No,No,No,No,None,NA,Heart healthy
+41,Ghee,Fat,Moderate,5,10g,No,Yes,Yes,Yes,No,No,Yes,No,Yes,Cholesterol,Olive oil,Saturated fat
+42,Chickpea Flour,Legume,Safe,2,50g,No,No,No,No,No,No,No,No,No,None,NA,Protein rich
+43,Lentils,Legume,Safe,1,50g,No,No,No,No,No,No,No,No,No,None,NA,Low GI
+44,Quinoa,Grain,Safe,1,40g,No,No,No,No,No,No,No,No,No,None,NA,Complete protein
+45,Millets,Grain,Safe,1,40g,No,No,No,No,No,No,No,No,No,None,NA,Diabetic friendly
+46,Honey,Natural Sugar,Moderate,5,10g,Yes,No,No,Yes,No,No,No,No,No,Sugar rise,Stevia,Natural sugar
+47,Jaggery,Natural Sugar,Moderate,6,10g,Yes,No,No,Yes,No,No,No,No,No,Weight gain,Dates,Less refined
+48,Dates,Dried Fruit,Moderate,5,30g,Yes,No,No,Yes,No,No,No,No,No,High calories,Berries,Natural sugar
+49,Coconut Oil,Fat,Moderate,6,10g,No,Yes,Yes,Yes,No,No,No,No,No,LDL increase,Olive oil,Saturated fat
+50,Apple Cider Vinegar,Acid,Safe,2,10ml,No,No,No,No,No,No,No,No,No,Acid reflux,Lemon water,Use diluted

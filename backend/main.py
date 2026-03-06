@@ -1,4 +1,6 @@
 from fastapi import FastAPI, UploadFile, File
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 import shutil
 import os
 
@@ -7,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from utils.ocr import extract_text
 from utils.parser import extract_ingredients
 from utils.classify import classify_ingredients
+from utils.predictor import classify_with_ml
 
 app = FastAPI()
 
@@ -32,6 +35,18 @@ if not os.path.exists("temp"):
     os.makedirs("temp")
 
 
+# Serve the frontend
+@app.get("/")
+async def read_root():
+    """Serve the main HTML file"""
+    return FileResponse(os.path.join(os.path.dirname(__file__), "..", "frontend", "index.html"))
+
+
+# Serve static files (CSS, JS)
+frontend_path = os.path.join(os.path.dirname(__file__), "..", "frontend")
+app.mount("/static", StaticFiles(directory=frontend_path), name="static")
+
+
 @app.post("/scan")
 async def scan_product(image: UploadFile = File(...)):
     """
@@ -52,8 +67,8 @@ async def scan_product(image: UploadFile = File(...)):
     # Extract possible ingredients
     ingredients = extract_ingredients(raw_text)
 
-    # Classify them
-    classified = classify_ingredients(ingredients)
+    # Classify them with ML
+    classified = classify_with_ml(ingredients)
 
     return {
         "raw_text": raw_text,

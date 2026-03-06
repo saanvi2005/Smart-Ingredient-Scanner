@@ -1,5 +1,6 @@
+
 // API Configuration
-const API_BASE_URL = 'http://localhost:8000'; // Change if your backend runs on different port
+const API_BASE_URL = 'http://localhost:8000';
 
 // DOM Elements
 const imageInput = document.getElementById('imageInput');
@@ -81,9 +82,78 @@ function displayResults(data) {
     // Display raw text
     rawText.textContent = data.raw_text || 'No text detected';
 
-    // Display ingredients and calculate summary
-    displayIngredients(data.ingredients);
-    displaySummary(data.ingredients);
+    // Display summary with disease risks (ML output)
+    if (data.ingredients && data.ingredients.aggregate_risks) {
+        displayDiseaseSummary(data.ingredients);
+    } else {
+        // Fallback for old format
+        displayIngredients(data.ingredients);
+        displaySummary(data.ingredients);
+    }
+}
+
+function displayDiseaseSummary(mlResult) {
+    // ML result has: ingredients[], aggregate_risks{}, overall_status, total_ingredients
+    
+    const risks = mlResult.aggregate_risks;
+    const overall = mlResult.overall_status;
+    const total = mlResult.total_ingredients;
+    
+    // Display overall status
+    let statusClass = 'summary-safe';
+    if (overall === 'Moderate Risk') statusClass = 'summary-caution';
+    if (overall === 'High Risk') statusClass = 'summary-harmful';
+    
+    summary.innerHTML = `
+        <div class="overall-status ${statusClass}">
+            <strong>${overall}</strong> - ${total} ingredients analyzed
+        </div>
+    `;
+    
+    // Display disease-specific risks
+    const diseaseNames = {
+        'diabetes': 'Diabetes',
+        'hypertension': 'Hypertension', 
+        'heart': 'Heart Disease',
+        'obesity': 'Obesity',
+        'kidney': 'Kidney Disease'
+    };
+    
+    let diseaseHtml = '<div class="disease-risks">';
+    for (const [disease, risk] of Object.entries(risks)) {
+        const name = diseaseNames[disease] || disease;
+        const percentage = Math.round(risk);
+        
+        let riskLevel = 'safe';
+        let color = '#28a745';
+        if (percentage >= 60) {
+            riskLevel = 'high';
+            color = '#dc3545';
+        } else if (percentage >= 30) {
+            riskLevel = 'moderate';
+            color = '#ffc107';
+        }
+        
+        diseaseHtml += `
+            <div class="disease-item">
+                <span class="disease-name">${name}</span>
+                <div class="disease-bar-container">
+                    <div class="disease-bar" style="width: ${percentage}%; background: ${color};"></div>
+                </div>
+                <span class="disease-percentage" style="color: ${color};">${percentage}%</span>
+            </div>
+        `;
+    }
+    diseaseHtml += '</div>';
+    
+    // Display individual ingredients
+    displayIngredients(mlResult.ingredients);
+    
+    // Append disease risks after ingredients
+    const diseaseSection = document.createElement('div');
+    diseaseSection.className = 'disease-section';
+    diseaseSection.innerHTML = `<h3>Disease Risk Analysis</h3>${diseaseHtml}`;
+    resultsSection.appendChild(diseaseSection);
 }
 
 function displayIngredients(ingredients) {
@@ -94,16 +164,29 @@ function displayIngredients(ingredients) {
         return;
     }
 
-    ingredients.forEach(ingredient => {
+    // Handle both old format (array) and new format (object with ingredients array)
+    const ingList = Array.isArray(ingredients) ? ingredients : ingredients.ingredients || [];
+
+    ingList.forEach(ingredient => {
         const ingredientElement = document.createElement('div');
         ingredientElement.className = 'ingredient-item';
         
-        const riskClass = getRiskClass(ingredient.score);
-        const riskText = getRiskText(ingredient.score);
-        const riskDescription = ingredient.risk || 'Unknown risk';
+        // New ML format has risk_level, old has score
+        const riskLevel = ingredient.risk_level || ingredient.score || 'unknown';
+        const riskClass = getRiskClass(riskLevel);
+        const riskText = getRiskText(riskLevel);
+        
+        // Get category if available
+        const category = ingredient.category || '';
+        
+        const riskDescription = ingredient.risk || 
+            (ingredient.risks ? `Diabetes: ${Math.round(ingredient.risks.diabetes || 0)}%, Heart: ${Math.round(ingredient.risks.heart || 0)}%` : 'Unknown risk');
 
         ingredientElement.innerHTML = `
-            <div class="ingredient-name">${ingredient.ingredient}</div>
+            <div class="ingredient-info">
+                <div class="ingredient-name">${ingredient.ingredient}</div>
+                ${category ? `<div class="ingredient-category">${category}</div>` : ''}
+            </div>
             <div class="ingredient-risk ${riskClass}" title="${riskDescription}">
                 ${riskText}
             </div>
@@ -123,8 +206,11 @@ function displaySummary(ingredients) {
         unknown: 0
     };
 
-    ingredients.forEach(ing => {
-        const score = ing.score?.toLowerCase() || 'unknown';
+    // Handle both formats
+    const ingList = Array.isArray(ingredients) ? ingredients : ingredients.ingredients || [];
+
+    ingList.forEach(ing => {
+        const score = (ing.risk_level || ing.score || '').toLowerCase();
         if (score === 'safe') counts.safe++;
         else if (score === 'caution') counts.caution++;
         else if (score === 'harmful') counts.harmful++;
@@ -158,6 +244,12 @@ function getRiskText(score) {
 }
 
 function resetScanner() {
+    // Remove disease section if exists
+    const diseaseSection = document.querySelector('.disease-section');
+    if (diseaseSection) {
+        diseaseSection.remove();
+    }
+    
     // Reset everything
     removeImage();
     uploadCard.style.display = 'block';
@@ -196,3 +288,4 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 });
+
