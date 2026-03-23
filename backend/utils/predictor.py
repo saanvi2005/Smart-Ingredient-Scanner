@@ -6,7 +6,20 @@ Uses sklearn models trained on ingredients dataset for disease risk prediction
 import pandas as pd
 import os
 import json
+import joblib
+import numpy as np
 from difflib import get_close_matches
+from sklearn.preprocessing import LabelEncoder
+
+# Global model loading
+MODELS_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "models")
+diabetes_model = joblib.load(os.path.join(MODELS_DIR, "diabetes_model.pkl"))
+hypertension_model = joblib.load(os.path.join(MODELS_DIR, "hypertension_model.pkl"))
+heart_model = joblib.load(os.path.join(MODELS_DIR, "heart_model.pkl"))
+kidney_model = joblib.load(os.path.join(MODELS_DIR, "kidney_model.pkl"))
+obesity_model = joblib.load(os.path.join(MODELS_DIR, "obesity_model.pkl"))
+scaler = joblib.load(os.path.join(MODELS_DIR, "scaler.pkl"))
+label_encoders = joblib.load(os.path.join(MODELS_DIR, "label_encoders.pkl"))
 
 # Paths
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -20,8 +33,6 @@ try:
 except Exception as e:
     print(f"Warning: Could not load ML dataset: {e}")
     DATABASE_LOADED = False
-    # Fallback to simple JSON
-    from utils.classify import classify_ingredients as fallback_classify
 
 # Risk weights for each disease
 RISK_WEIGHTS = {
@@ -57,89 +68,45 @@ MODERATE_THRESHOLD = 0.6
 
 
 def safe_transform(encoder, value):
-    """Transform value using label encoder, return -1 if not found"""
-    if value in encoder.classes_:
-        return encoder.transform([value])[0]
-    return -1
+    """Transform value using label encoder, safest defaults"""
+    try:
+        return encoder.transform([str(value)])[0]
+    except:
+        # Default to most common class index (usually safe/low risk)
+        return 0
 
+
+def prepare_features(ingredient_name, category, harm_level, toxicity_score, contains_gluten, contains_lactose, contains_nuts, common_allergen):
+    """Prepare feature vector matching training: [name_enc, cat_enc, harm_enc, tox, gluten, lact, nuts, allergen]"""
+    features = [
+        safe_transform(label_encoders['ingredient_name'], ingredient_name),
+        safe_transform(label_encoders['ingredient_category'], category),
+        safe_transform(label_encoders['harm_level'], harm_level),
+        float(toxicity_score),
+        float(contains_gluten),
+        float(contains_lactose),
+        float(contains_nuts),
+        float(common_allergen)
+    ]
+    return np.array(features).reshape(1, -1)
 
 def predict_disease_risk(ingredient_name, category="Unknown", harm_level="Moderate", 
                          toxicity_score=5, contains_gluten=0, contains_lactose=0, 
                          contains_nuts=0, common_allergen=0):
     """
-    Predict disease risk for a single ingredient using ML-style scoring
-    Returns dict with risk percentages for each disease
+    Predict disease risk using loaded sklearn models. LinearRegression → risk score 0-1 → %.
     """
-    # Get risk factors
-    risk_factors = {
-        "ingredient_category": category.lower() if isinstance(category, str) else "unknown",
-        "harm_level": harm_level.lower() if isinstance(harm_level, str) else "moderate",
-        "toxicity_score": toxicity_score,
-        "contains_gluten": contains_gluten,
-        "contains_lactose": contains_lactose,
-        "contains_nuts": contains_nuts,
-        "common_allergen": common_allergen
+    X = prepare_features(ingredient_name, category, harm_level, toxicity_score, 
+                        contains_gluten, contains_lactose, contains_nuts, common_allergen)
+    X_scaled = scaler.transform(X)
+    
+    risks = {
+        'diabetes': max(0, min(100, diabetes_model.predict(X_scaled)[0] * 100)),
+        'heart': max(0, min(100, heart_model.predict(X_scaled)[0] * 100)),
+        'hypertension': max(0, min(100, hypertension_model.predict(X_scaled)[0] * 100)),
+        'kidney': max(0, min(100, kidney_model.predict(X_scaled)[0] * 100)),
+        'obesity': max(0, min(100, obesity_model.predict(X_scaled)[0] * 100))
     }
-    
-    # Calculate risk for each disease
-    risks = {}
-    
-    for disease, weights in RISK_WEIGHTS.items():
-        risk_score = 0
-        
-        # Check for unsafe flags in database
-        db_match = DB[DB["ingredient_name"] == ingredient_name.lower()] if DATABASE_LOADED else pd.DataFrame()
-        
-        if not db_match.empty:
-            row = db_match.iloc[0]
-            
-            if disease == "diabetes":
-                if row.get("unsafe_for_diabetes") == "Yes":
-                    risk_score += 50
-                risk_score += row.get("toxicity_score", 0) * 5
-                if row.get("contains_gluten") == 1:
-                    risk_score += 15
-                if row.get("contains_lactose") == 1:
-                    risk_score += 10
-                    
-            elif disease == "hypertension":
-                if row.get("unsafe_for_hypertension") == "Yes":
-                    risk_score += 50
-                risk_score += row.get("toxicity_score", 0) * 5
-                
-            elif disease == "heart":
-                if row.get("unsafe_for_heart_disease") == "Yes":
-                    risk_score += 50
-                if row.get("unsafe_for_hypertension") == "Yes":
-                    risk_score += 25
-                risk_score += row.get("toxicity_score", 0) * 5
-                
-            elif disease == "obesity":
-                if row.get("unsafe_for_obesity") == "Yes":
-                    risk_score += 50
-                if row.get("unsafe_for_diabetes") == "Yes":
-                    risk_score += 25
-                risk_score += row.get("toxicity_score", 0) * 5
-                
-            elif disease == "kidney":
-                if row.get("unsafe_for_kidney_disease") == "Yes":
-                    risk_score += 50
-                risk_score += row.get("toxicity_score", 0) * 7
-        else:
-            # ML fallback: use ingredient properties
-            harm_val = {"safe": 10, "moderate": 40, "high": 80}.get(risk_factors["harm_level"], 40)
-            risk_score += harm_val
-            risk_score += risk_factors["toxicity_score"] * 5
-            
-            if risk_factors["contains_gluten"]:
-                risk_score += 15
-            if risk_factors["contains_lactose"]:
-                risk_score += 10
-            if risk_factors["common_allergen"]:
-                risk_score += 20
-        
-        # Normalize to 0-100
-        risks[disease] = min(100, max(0, risk_score))
     
     return risks
 
